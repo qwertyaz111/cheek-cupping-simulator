@@ -916,7 +916,8 @@ function swapAB() {
 
 function createMannequin(color, heightCm, gender, name, role, otherConfig) {
     const group = new THREE.Group();
-    const h = heightCm * 0.01;
+    // 頭球の上端が入力身長に一致するよう、形・比率そのままで全体を縮小（従来の頭頂は入力身長の1.039倍）
+    const h = heightCm * 0.01 / 1.039;
     const bodyMat = new THREE.MeshPhongMaterial({
         color: color,
         transparent: true,
@@ -963,6 +964,7 @@ function createMannequin(color, heightCm, gender, name, role, otherConfig) {
     const shoulderW = (torsoW * 0.5) + (armThickness * 0.5); // 腕の厚みを考慮して外側に配置
     const shoulderY = legH + torsoH - (torsoW * 0.15); 
     const armLen = h * 0.38;
+    const handLen = (gender === 'male' ? heightCm * 0.096 + 2.0 : heightCm * 0.088 + 2.7) / 100 / 1.039; // 手も全体と同じ割合で縮める
 
     [-1, 1].forEach(side => {
         const anchor = new THREE.Group();
@@ -998,7 +1000,7 @@ function createMannequin(color, heightCm, gender, name, role, otherConfig) {
     group.add(sprite);
     group.nameTag = sprite;
 
-    group.userData = { height: h, eyeY: eyeY, role: role, depth: torsoDepth, width: torsoW, armThick: armThickness, legH: legH, torsoH: torsoH, shoulderW: shoulderW, shoulderY: shoulderY };
+    group.userData = { height: h, eyeY: eyeY, role: role, depth: torsoDepth, width: torsoW, armThick: armThickness, legH: legH, torsoH: torsoH, shoulderW: shoulderW, shoulderY: shoulderY, handLen: handLen };
     group.position.y = 0; group.position.z = 0;
     return group;
 }
@@ -1130,7 +1132,7 @@ function setupCheekCup(A, B, genderB, handMode) {
     const faceDistCm = (D - R - b.height * 0.13 * 0.8) * 100;   // 顔同士の距離
 
     // Bの手の大きさ（手繋ぎと同じ推定式・cm）
-    const handCm = (genderB === 'male' ? b.height * 100 * 0.096 + 2.0 : b.height * 100 * 0.088 + 2.7);
+    const handCm = b.handLen * 100;
     const kB = Math.min(30, Math.max(9, handCm)) / BASE_HAND;
 
     cheekHands = [];
